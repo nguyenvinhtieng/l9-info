@@ -1,0 +1,50 @@
+{
+  "updatedAt": "2026-11-25",
+  "counts": {
+    "mobs": 1216,
+    "items": 1462,
+    "drops": 39295,
+    "statMobs": 2580,
+    "relics": 4,
+    "skills": 7676,
+    "jobs": 65,
+    "carving": 7200,
+    "tabula": 3150,
+    "statDefs": 279,
+    "avatars": 148,
+    "vehicles": 95,
+    "emblems": 144,
+    "weapons": 10,
+    "conquestBases": 32
+  },
+  "sprites": {
+    "item": {
+      "cols": 37,
+      "rows": 36,
+      "tile": 48,
+      "count": 1312,
+      "url": "/sprites/item.webp"
+    },
+    "avatar": {
+      "cols": 12,
+      "rows": 12,
+      "tile": 64,
+      "count": 143,
+      "url": "/sprites/avatar.webp"
+    },
+    "vehicle": {
+      "cols": 10,
+      "rows": 10,
+      "tile": 64,
+      "count": 95,
+      "url": "/sprites/vehicle.webp"
+    },
+    "emblem": {
+      "cols": 12,
+      "rows": 12,
+      "tile": 64,
+      "count": 144,
+      "url": "/sprites/emblem.webp"
+    }
+  }
+}

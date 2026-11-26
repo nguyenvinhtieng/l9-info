@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cinzel", "Be Vietnam Pro", serif;
+
+  --color-bg: #0b0f17;
+  --color-panel: #121826;
+  --color-panel-2: #182032;
+  --color-line: #232d42;
+  --color-muted: #8591a8;
+  --color-text: #e6e9f0;
+  --color-gold: #e5b45a;
+  --color-gold-2: #f4d08f;
+  --color-accent: #6d8cff;
+
+  /* Grade palette from the LORDNINE NEXT Market */
+  --color-g1: #a8abb2;
+  --color-g2: #34d361;
+  --color-g3: #3b9cff;
+  --color-g4: #9d66ff;
+  --color-g5: #ff9500;
+  --color-g6: #ef4444;
+  --color-gbf: #ffc83d;
+  --color-gskin: #36d1c4;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-bg text-text font-sans antialiased;
+    background-image:
+      radial-gradient(1200px 600px at 10% -10%, rgb(109 140 255 / 0.08), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgb(229 180 90 / 0.07), transparent 60%);
+    background-attachment: fixed;
+  }
+  ::selection {
+    background: rgb(229 180 90 / 0.35);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #2b3650 transparent;
+  }
+  input[type="number"]::-webkit-inner-spin-button {
+    opacity: 0.4;
+  }
+}
+
+@utility panel {
+  @apply rounded-2xl border border-line bg-panel/80 backdrop-blur-sm;
+}
+
+/* Plain classes (not @utility): they're built as `tier-${tier}`, which Tailwind's scanner can't see.
+   --tier is the text/accent color; --tier-a/--tier-b the in-game icon background gradient. */
+.tier-1 { --tier: var(--color-g1); --tier-a: #282a2b; --tier-b: #4c4c4c; }
+.tier-2 { --tier: var(--color-g2); --tier-a: #243128; --tier-b: #325539; }
+.tier-3 { --tier: var(--color-g3); --tier-a: #1d273b; --tier-b: #214075; }
+.tier-4 { --tier: var(--color-g4); --tier-a: #282131; --tier-b: #422958; }
+.tier-5 { --tier: var(--color-g5); --tier-a: #37291f; --tier-b: #6f441b; }
+.tier-6 { --tier: var(--color-g6); --tier-a: #412022; --tier-b: #7e1b1d; }
+.tier-bf { --tier: var(--color-gbf); --tier-a: #46391c; --tier-b: #8b6a1b; }
+.tier-skin { --tier: var(--color-gskin); --tier-a: #183331; --tier-b: #1f5e58; }
+
+@utility text-tier {
+  color: var(--tier);
+}
+@utility icon-frame {
+  background: linear-gradient(142deg, var(--tier-a, #282a2b), var(--tier-b, #4c4c4c));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tier, #4c4c4c) 45%, transparent);
+}
+@utility tier-card {
+  border-radius: var(--radius-2xl);
+  border: 1px solid color-mix(in oklab, var(--tier, var(--color-line)) 28%, var(--color-line));
+  background:
+    linear-gradient(100deg, color-mix(in oklab, var(--tier-b, var(--color-panel)) 55%, transparent), transparent 55%),
+    color-mix(in oklab, var(--color-panel) 85%, transparent);
+  box-shadow: inset 3px 0 0 -1px var(--tier, transparent);
+}
+
+.tbl {
+  @apply w-full text-sm;
+}
+.tbl th {
+  @apply sticky top-0 z-10 bg-panel-2 px-3 py-2.5 text-left text-xs font-semibold tracking-wide text-muted uppercase whitespace-nowrap;
+}
+.tbl td {
+  @apply border-t border-line/70 px-3 py-2.5 align-middle;
+}
+.tbl tbody tr {
+  @apply transition-colors;
+}
+.tbl tbody tr:hover {
+  @apply bg-white/[0.03];
+}
+.tbl .num {
+  @apply text-right tabular-nums;
+}
