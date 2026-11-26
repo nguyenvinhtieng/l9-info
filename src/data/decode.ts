@@ -6,7 +6,7 @@ type Bi = { vi: string; en: string };
 
 // ---------- Drops ----------
 export interface DropMob extends Bi { idx: number; npcId: number; grade: number; lv: number; key: string; getRate: string; s: string }
-export interface Item extends Bi { idx: number; id: number; grade: number; bound: boolean; icon: number; s: string }
+export interface Item extends Bi { idx: number; id: number; grade: number; bound: boolean; icon: number; aliases: number[]; s: string }
 export interface Drop { mob: DropMob; item: Item; qty: string; rate: number; rateStr: string }
 export interface DropsDB {
   mobs: DropMob[];
@@ -22,10 +22,15 @@ function decodeDrops(o: Raw): DropsDB {
     idx, npcId: t[0], grade: t[1], lv: t[2], vi: t[3], en: t[4], key: t[5], getRate: t[6],
     s: norm(`${t[0]} ${t[3]} ${t[4]} ${t[5]}`),
   }));
-  const items: Item[] = o.items.map((t: Raw[], idx: number) => ({
-    idx, id: t[0], vi: t[1], en: t[2], grade: t[3] || 2, bound: t[4] === 1,
-    icon: typeof t[5] === "number" ? t[5] : -1, s: norm(`${t[0]} ${t[1]} ${t[2]}`),
-  }));
+  const aliasesOf = new Map<number, number[]>();
+  for (const [from, to] of (o.itemAliases ?? []) as [number, number][]) (aliasesOf.get(to) ?? aliasesOf.set(to, []).get(to)!).push(from);
+  const items: Item[] = o.items.map((t: Raw[], idx: number) => {
+    const aliases = aliasesOf.get(t[0]) ?? [];
+    return {
+      idx, id: t[0], vi: t[1], en: t[2], grade: t[3] || 2, bound: t[4] === 1,
+      icon: typeof t[5] === "number" ? t[5] : -1, aliases, s: norm(`${t[0]} ${aliases.join(" ")} ${t[1]} ${t[2]}`),
+    };
+  });
   const byMob = new Map<number, Drop[]>();
   const byItem = new Map<number, Drop[]>();
   for (const t of o.drops as Raw[][]) {
@@ -37,11 +42,9 @@ function decodeDrops(o: Raw): DropsDB {
   }
   for (const l of byMob.values()) l.sort((a, b) => b.rate - a.rate || a.item.id - b.item.id);
   for (const l of byItem.values()) l.sort((a, b) => b.rate - a.rate || a.mob.lv - b.mob.lv);
-  return {
-    mobs, items, byMob, byItem,
-    mobById: new Map(mobs.map((m) => [m.npcId, m])),
-    itemById: new Map(items.map((i) => [i.id, i])),
-  };
+  const itemById = new Map(items.map((i) => [i.id, i]));
+  for (const i of items) for (const a of i.aliases) itemById.set(a, i);
+  return { mobs, items, byMob, byItem, mobById: new Map(mobs.map((m) => [m.npcId, m])), itemById };
 }
 
 // ---------- Monsters ----------
@@ -54,7 +57,7 @@ export interface Monster extends Bi {
   aggro: number; expMin: number; expMax: number; killPt: number; detect: number; trace: number;
   spdMv: number; spdMvB: number; spdCh: number; spdChB: number; scale: number;
   respMin: number; respMax: number; fixMin: number; fixMax: number; dropId: number; dropCnt: number;
-  maps: MapInfo[]; skills: { id: number; kr: string }[]; s: string;
+  maps: MapInfo[]; skills: { id: number; kr: string }[]; aliases: number[]; s: string;
 }
 export interface MonstersDB { maps: MapInfo[]; mobs: Monster[]; byId: Map<number, Monster> }
 
@@ -68,15 +71,20 @@ const MOB_KEYS = [
 function decodeMonsters(o: Raw): MonstersDB {
   const maps: MapInfo[] = o.maps.map((t: Raw[]) => ({ id: t[0], vi: t[1], en: t[2] }));
   const skills = o.skills.map((t: Raw[]) => ({ id: t[0], kr: t[1] }));
+  const aliasesOf = new Map<number, number[]>();
+  for (const [from, to] of (o.aliases ?? []) as [number, number][]) (aliasesOf.get(to) ?? aliasesOf.set(to, []).get(to)!).push(from);
   const mobs: Monster[] = o.mobs.map((t: Raw[]) => {
     const m: Raw = {};
     MOB_KEYS.forEach((k, i) => (m[k] = t[i]));
     m.maps = (t[42] as number[]).map((i) => maps[i]).filter(Boolean);
     m.skills = (t[43] as number[]).map((i) => skills[i]).filter(Boolean);
-    m.s = norm(`${t[0]} ${t[3]} ${t[4]} ${t[6]} ${m.maps.map((x: MapInfo) => `${x.vi} ${x.en}`).join(" ")}`);
+    m.aliases = aliasesOf.get(t[0]) ?? [];
+    m.s = norm(`${t[0]} ${m.aliases.join(" ")} ${t[3]} ${t[4]} ${t[6]} ${m.maps.map((x: MapInfo) => `${x.vi} ${x.en}`).join(" ")}`);
     return m as Monster;
   });
-  return { maps, mobs, byId: new Map(mobs.map((m) => [m.npcId, m])) };
+  const byId = new Map(mobs.map((m) => [m.npcId, m]));
+  for (const m of mobs) for (const a of m.aliases) byId.set(a, m);
+  return { maps, mobs, byId };
 }
 
 // ---------- Skills ----------

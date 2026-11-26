@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { BackButton, Badge, Chips, Empty, Loading, Row, Select, Sprite, TableWrap, TierBadge, Toolbar } from "../components/ui";
 import { useDataset } from "../data/store";
 import { itemTier, MOB_GRADE_IDS, mobGradeName } from "../lib/grades";
@@ -25,6 +25,7 @@ export default function ItemDetail() {
 
   if (!db) return <Loading />;
   if (!item) return <Empty>{t("Không tìm thấy vật phẩm", "Item not found")} #{id}</Empty>;
+  if (String(item.id) !== id) return <Navigate to={`/items/${item.id}`} replace />;
   const tier = itemTier(item.grade);
   const total = db.byItem.get(item.id)?.length ?? 0;
 
@@ -44,6 +45,11 @@ export default function ItemDetail() {
               {total} {t("nguồn rơi", "drop sources")}
             </Badge>
           </div>
+          {item.aliases.length > 0 && (
+            <p className="mt-2 text-xs text-muted">
+              {t("Cùng vật phẩm với ID", "Same item as IDs")}: {item.aliases.join(", ")}
+            </p>
+          )}
         </div>
       </div>
 

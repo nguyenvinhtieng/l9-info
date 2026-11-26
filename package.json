@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "sync-data": "node scripts/fetch-data.mjs",
+    "sync-data": "node scripts/fetch-data.mjs && node scripts/dedupe-data.mjs",
+    "dedupe-data": "node scripts/dedupe-data.mjs",
     "sync-market": "node scripts/fetch-market-icons.mjs"
   },
   "dependencies": {

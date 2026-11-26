@@ -1,10 +1,9 @@
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
 import Layout from "./components/Layout";
 import { Loading } from "./components/ui";
 import { LangProvider } from "./lib/i18n";
-import Home from "./pages/Home";
 import "./index.css";
 
 const page = (load: () => Promise<{ default: React.ComponentType }>) => {
@@ -20,7 +19,7 @@ const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { path: "/", element: <Home /> },
+      { path: "/", element: <Navigate to="/items" replace /> },
       { path: "/items", element: page(() => import("./pages/Items")) },
       { path: "/items/:id", element: page(() => import("./pages/ItemDetail")) },
       { path: "/monsters", element: page(() => import("./pages/Monsters")) },

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, ScrollRestoration, useLocation } from "react-router-dom";
-import { useManifest } from "../data/store";
 import { useLang } from "../lib/i18n";
 import { cx } from "./ui";
 
@@ -78,15 +77,10 @@ function LangSwitch() {
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const nav = useNav();
-  const { t } = useLang();
   const link = ({ isActive }: { isActive: boolean }) =>
     cx("flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition", isActive ? "bg-gold/12 text-gold-2 shadow-[inset_2px_0_0_var(--color-gold)]" : "text-muted hover:bg-white/[0.04] hover:text-text");
   return (
     <nav className="flex flex-col gap-5 p-3">
-      <NavLink to="/" end className={link} onClick={onNavigate}>
-        <Icon d={I.home} />
-        {t("Trang chủ", "Home")}
-      </NavLink>
       {nav.map((g) => (
         <div key={g.group}>
           <div className="mb-1.5 px-3 text-[10px] font-semibold tracking-[0.18em] text-muted/70 uppercase">{g.group}</div>
@@ -106,7 +100,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
 function Brand() {
   return (
-    <NavLink to="/" className="flex items-center gap-2.5">
+    <NavLink to="/items" className="flex items-center gap-2.5">
       <span className="grid size-9 place-items-center rounded-xl border border-gold/30 bg-gradient-to-br from-gold/25 to-transparent font-display text-sm font-bold text-gold-2">L9</span>
       <span className="leading-tight">
         <span className="block font-display text-[15px] font-bold tracking-wider text-text">L9 Codex</span>
@@ -119,8 +113,6 @@ function Brand() {
 export default function Layout() {
   const [menu, setMenu] = useState(false);
   const loc = useLocation();
-  const manifest = useManifest();
-  const { t } = useLang();
   useEffect(() => setMenu(false), [loc.pathname]);
 
   return (
@@ -132,9 +124,8 @@ export default function Layout() {
         <div className="flex-1 overflow-y-auto">
           <Sidebar />
         </div>
-        <div className="flex items-center justify-between border-t border-line px-4 py-3">
+        <div className="flex items-center border-t border-line px-4 py-3">
           <LangSwitch />
-          {manifest && <span className="text-[11px] text-muted">Data {manifest.updatedAt}</span>}
         </div>
       </aside>
 
@@ -162,13 +153,6 @@ export default function Layout() {
 
       <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <Outlet />
-        <footer className="mt-16 border-t border-line pt-6 pb-4 text-center text-xs leading-relaxed text-muted">
-          {t("Dữ liệu tổng hợp từ", "Data sourced from")}{" "}
-          <a href="https://l9info.site/" target="_blank" rel="noreferrer" className="text-gold hover:underline">
-            l9info.site
-          </a>{" "}
-          (0xGarrick). {t("Chỉ mang tính tham khảo. Không liên kết với nhà phát hành Lord Nine.", "For reference only. Not affiliated with the publisher of Lord Nine.")}
-        </footer>
       </main>
       <ScrollRestoration getKey={(l) => l.pathname + l.search} />
     </div>

@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { BackButton, Badge, Empty, Loading, Section, Sprite, StatGrid, TableWrap } from "../components/ui";
 import { useDataset } from "../data/store";
 import { itemTier, mobGradeName } from "../lib/grades";
@@ -16,6 +16,7 @@ export default function MonsterDetail() {
 
   if (!mons || !drops) return <Loading />;
   const m = mons.byId.get(npcId);
+  if (m && m.npcId !== npcId) return <Navigate to={`/monsters/${m.npcId}`} replace />;
   const dm = drops.mobById.get(npcId);
   if (!m && !dm) return <Empty>{t("Không tìm thấy quái", "Monster not found")} #{id}</Empty>;
 
@@ -24,6 +25,7 @@ export default function MonsterDetail() {
   const grade = m?.grade ?? dm!.grade;
   const lv = m?.lv ?? dm!.lv;
   const table = drops.byMob.get(m?.dropId || npcId) ?? [];
+  const aliases = m?.aliases ?? [];
 
   return (
     <div>
@@ -40,6 +42,11 @@ export default function MonsterDetail() {
               {m && <Badge>{m.aggro === 1 ? t("Chủ động", "Aggressive") : t("Bị động", "Passive")}</Badge>}
               {dm?.getRate && <Badge>{t("Tỷ lệ nhận drop", "Drop roll")} {dm.getRate}</Badge>}
             </div>
+            {aliases.length > 0 && (
+              <p className="mt-2 text-xs text-muted">
+                {t("Cùng dữ liệu với ID", "Same data as IDs")}: {aliases.join(", ")}
+              </p>
+            )}
           </div>
           {m && m.maps.length > 0 && (
             <div className="flex max-w-md flex-wrap justify-end gap-1.5">
