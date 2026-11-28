@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { publicUrl } from "../lib/publicUrl";
 import { decoders, type Dataset, type DatasetName } from "./decode";
 
 export interface SpriteMeta { cols: number; rows: number; tile: number; count: number; url: string }
@@ -28,12 +29,20 @@ function load<T>(key: string, url: string, decode: (raw: unknown) => T): Promise
   return pending.get(key) as Promise<T>;
 }
 
+function patchManifest(raw: unknown): Manifest {
+  const m = raw as Manifest;
+  for (const s of Object.values(m.sprites ?? {})) {
+    s.url = publicUrl(s.url);
+  }
+  return m;
+}
+
 export function loadDataset<K extends DatasetName>(name: K): Promise<Dataset<K>> {
-  return load(name, `/data/${name}.json`, decoders[name] as (raw: unknown) => Dataset<K>);
+  return load(name, publicUrl(`/data/${name}.json`), decoders[name] as (raw: unknown) => Dataset<K>);
 }
 
 export function loadManifest(): Promise<Manifest> {
-  return load("manifest", "/data/manifest.json", (x) => x as Manifest);
+  return load("manifest", publicUrl("/data/manifest.json"), patchManifest);
 }
 
 function useLoaded<T>(key: string, loader: () => Promise<T>): { data: T | undefined; error: Error | undefined } {
@@ -74,7 +83,13 @@ export interface MarketIcon { url: string; color: string; name: string }
 export function useMarketIcons() {
   type Icons = Record<string, MarketIcon>;
   return useLoaded<Icons>("market-icons", () =>
-    load<Icons>("market-icons", "/data/market-icons.json", (x) => x as Icons).catch(() => {
+    load<Icons>("market-icons", publicUrl("/data/market-icons.json"), (x) => {
+      const icons = x as Icons;
+      for (const icon of Object.values(icons)) {
+        if (icon.url) icon.url = publicUrl(icon.url);
+      }
+      return icons;
+    }).catch(() => {
       cache.set("market-icons", {});
       return {};
     }),

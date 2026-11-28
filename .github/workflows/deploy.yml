@@ -36,6 +36,15 @@ jobs:
           GITHUB_ACTIONS: true
           GITHUB_REPOSITORY: ${{ github.repository }}
 
+      - name: Verify build output
+        run: |
+          test -f dist/index.html
+          ! grep -q '/src/main.tsx' dist/index.html
+          grep -qE 'assets/index-[^.]+\.js' dist/index.html
+          grep -q '/l9-info/assets/' dist/index.html
+          grep -q 'l9-info' dist/assets/index-*.js
+          ! grep -qE '`/data/\$\{' dist/assets/*.js
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
